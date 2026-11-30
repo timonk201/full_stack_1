@@ -50,12 +50,13 @@ try {
       await client.query('BEGIN');
       for (const product of validProducts) {
         await client.query(
-          `INSERT INTO products (name, category, price, unit, image)
-           VALUES ($1, $2, $3, $4, $5)`,
+          `INSERT INTO products (name, category, price, stock, unit, image)
+          VALUES ($1, $2, $3, $4, $5, $6)`,
           [
             product.name.trim(),
             product.category ?? null,
             Number(product.price),
+            Number.isInteger(product.stock) ? product.stock : 10,
             product.unit ?? 'кг',
             product.image ?? null,
           ],

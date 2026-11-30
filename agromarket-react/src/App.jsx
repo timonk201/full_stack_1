@@ -6,13 +6,15 @@ import ContactForm from './components/ContactForm';
 import LoginForm from './components/LoginForm.jsx';
 import AddProductForm from './components/AddProductForm.jsx';
 import { API_URL, apiFetch } from './api.js';
+import CartPanel from './components/CartPanel.jsx';
+import { CartProvider } from './context/CartContext.jsx';
 
-function App() {
+function AppContent() {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [cartCount, setCartCount] = useState(0);
+  const [cartOpen, setCartOpen] = useState(false);
   
   useEffect(() => {
     async function loadProducts() {
@@ -53,10 +55,6 @@ function App() {
     setUser(null);
   }
 
-  function handleAddToCart() {
-    setCartCount((current) => current + 1);
-  }
-
   const featuredProductId = products[0]?.id ?? 1;
 
   const filteredProducts = products.filter((product) =>
@@ -65,7 +63,8 @@ function App() {
 
   return (
     <>
-      <Header cartCount={cartCount} />
+      <Header onCart={() => setCartOpen(true)} />
+      <CartPanel open={cartOpen} onClose={() => setCartOpen(false)} user={user} />
       <div className="auth-bar">
         <div className="auth-content">
           {user ? (
@@ -106,7 +105,6 @@ function App() {
                   <ProductCard
                     key={product.id}
                     product={product}
-                    onAdd={handleAddToCart}
                     featured={product.id === featuredProductId}
                   />
                 ))
@@ -134,4 +132,10 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <CartProvider>
+      <AppContent />
+    </CartProvider>
+  );
+}
