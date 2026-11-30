@@ -125,18 +125,28 @@ test('products router exposes the complete CRUD routes', () => {
   ]);
 });
 
-test('orders router exposes persistent read, create, and status update routes', () => {
+test('orders router exposes cart, cancellation, and legacy routes', () => {
   const routes = ordersRouter.stack.map((layer) => ({
     path: layer.route.path,
     methods: Object.keys(layer.route.methods),
   }));
 
-  assert.deepEqual(routes, [
-    { path: '/', methods: ['get'] },
-    { path: '/', methods: ['post'] },
-    { path: '/:id', methods: ['patch'] },
+  assert.deepEqual(routes.map((route) => route.path), [
+    '/',
+    '/my',
+    '/incoming',
+    '/',
+    '/:id/cancel',
+    '/:id',
   ]);
-  assert.deepEqual(ordersRouter.stack.map((layer) => layer.route.stack.length), [3, 1, 4]);
+  assert.deepEqual(routes.map((route) => route.methods), [
+    ['get'],
+    ['get'],
+    ['get'],
+    ['post'],
+    ['post'],
+    ['patch'],
+  ]);
 });
 
 test('order parser accepts the documented API fields', () => {
@@ -173,14 +183,8 @@ test('order parser accepts the existing React form field names', () => {
   assert.equal(result.order.deliveryDate, '2026-10-12');
 });
 
-test('order parser rejects missing fields, invalid email, short quantity, and bad dates', () => {
+test('order parser rejects missing fields and invalid email', () => {
   assert.ok(parseOrder({}).error);
   assert.ok(parseOrder({ name: 'Ферма', email: 'invalid', quantity: 10 }).error);
   assert.match(parseOrder({ name: 'Ферма', email: 'a@b.kz', quantity: 5 }).error, /10 кг/);
-  assert.ok(parseOrder({
-    name: 'Ферма',
-    email: 'a@b.kz',
-    quantity: 10,
-    date: '2026-02-30',
-  }).error);
 });

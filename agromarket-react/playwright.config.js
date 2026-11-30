@@ -24,10 +24,19 @@ export default defineConfig({
   },
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : {
-        command: 'npm run dev',
-        url: 'http://localhost:5173',
-        reuseExistingServer: true,
-      },
+    : [
+        {
+          command: 'npm --prefix ../agromarket-server run dev',
+          url: 'http://localhost:3000/api/health',
+          reuseExistingServer: true,
+          timeout: 90_000,
+        },
+        {
+          command: 'npm run dev',
+          url: 'http://localhost:5173',
+          reuseExistingServer: true,
+          timeout: 90_000,
+        },
+      ],
 });
 

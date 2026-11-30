@@ -9,7 +9,12 @@ export async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
  
-  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  } catch (error) {
+    throw new Error('Сервер API недоступен. Запустите backend или проверьте VITE_API_URL.');
+  }
   const data = res.status === 204 ? null : await res.json();
  
   // Токен был, но сервер его не принял (истёк / подделан) — выходим из аккаунта
