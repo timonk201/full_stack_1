@@ -14,6 +14,7 @@ export const loginSchema = z.object({
 export const productSchema = z.object({
   name: z.string().trim().min(2, 'Название — минимум 2 символа').max(200),
   price: z.coerce.number().int().positive('Цена должна быть больше 0').max(10_000_000),
+  stock: z.coerce.number().int().nonnegative('Остаток не может быть отрицательным').max(100_000).optional(),
   category: z.string().trim().max(50).nullable().optional(),
   unit: z.string().trim().min(1).max(30).optional(),
   image: z.string().trim().max(2048).nullable().optional(),
