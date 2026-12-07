@@ -3,18 +3,85 @@ import { pool } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { idParam } from '../middleware/idParam.js';
 import { validate } from '../middleware/validate.js';
-import { productSchema, productUpdateSchema } from '../validation/schemas.js';
+import { validateQuery } from '../middleware/validateQuery.js';
+import {
+  productListQuerySchema,
+  productSchema,
+  productUpdateSchema,
+} from '../validation/schemas.js';
 
 const router = Router();
 const adminOnly = [requireAuth, requireRole('admin')];
+const productSorts = {
+  id_asc: 'id ASC',
+  name: 'name ASC, id ASC',
+  name_asc: 'name ASC, id ASC',
+  name_desc: 'name DESC, id DESC',
+  price: 'price ASC, id ASC',
+  price_asc: 'price ASC, id ASC',
+  price_desc: 'price DESC, id DESC',
+  created_at: 'created_at DESC, id DESC',
+  newest: 'created_at DESC, id DESC',
+  oldest: 'created_at ASC, id ASC',
+};
 
-router.get('/', async (req, res) => {
-  const search = typeof req.query.search === 'string' ? req.query.search : '';
-  const { rows } = await pool.query(
-    'SELECT * FROM products WHERE name ILIKE $1 ORDER BY id',
-    [`%${search}%`],
+router.get('/', validateQuery(productListQuerySchema), async (req, res) => {
+  const {
+    q, category, page = 1, limit = 12, sort = 'id_asc', paginated,
+  } = req.valid;
+  const values = [`%${q}%`];
+  const filters = ['name ILIKE $1'];
+  if (category !== undefined) {
+    values.push(category);
+    filters.push(`LOWER(category) = LOWER($${values.length})`);
+  }
+  const whereClause = filters.join(' AND ');
+  const orderBy = productSorts[sort];
+
+  if (!paginated) {
+    const { rows } = await pool.query(
+      `SELECT * FROM products WHERE ${whereClause} ORDER BY id`,
+      values,
+    );
+    return res.json(rows);
+  }
+
+  const countResult = await pool.query(
+    `SELECT COUNT(*)::integer AS total FROM products WHERE ${whereClause}`,
+    values,
   );
+  const total = countResult.rows[0].total;
+  const offset = (page - 1) * limit;
+  const limitParameter = values.length + 1;
+  const offsetParameter = values.length + 2;
+  const { rows } = await pool.query(
+    `SELECT * FROM products
+     WHERE ${whereClause}
+     ORDER BY ${orderBy}
+     LIMIT $${limitParameter} OFFSET $${offsetParameter}`,
+    [...values, limit, offset],
+  );
+
+  res.set({
+    'X-Total-Count': String(total),
+    'X-Page': String(page),
+    'X-Limit': String(limit),
+    'X-Total-Pages': String(Math.ceil(total / limit)),
+  });
   res.json(rows);
+});
+
+router.get('/categories', async (req, res) => {
+  const { rows } = await pool.query(`
+    SELECT category
+    FROM (
+      SELECT DISTINCT BTRIM(category) AS category
+      FROM products
+      WHERE NULLIF(BTRIM(category), '') IS NOT NULL
+    ) AS categories
+    ORDER BY LOWER(category), category
+  `);
+  res.json(rows.map(({ category }) => category));
 });
 
 router.get('/:id', idParam, async (req, res) => {

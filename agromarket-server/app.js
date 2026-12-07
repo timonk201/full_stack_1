@@ -25,6 +25,7 @@ app.use(cors({
     }
     return callback(null, false);
   },
+  exposedHeaders: ['X-Total-Count', 'X-Page', 'X-Limit', 'X-Total-Pages'],
 }));
 app.use(express.json({ limit: '100kb' }));
 

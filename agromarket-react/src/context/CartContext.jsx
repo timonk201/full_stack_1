@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CartContext } from './cart-context.js';
 
-export const CartContext = createContext(null);
 const STORAGE_KEY = 'cart';
 
 function loadCart() {
@@ -53,10 +53,4 @@ export function CartProvider({ children }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart() {
-  const context = useContext(CartContext);
-  if (!context) throw new Error('useCart() вызван вне <CartProvider>');
-  return context;
 }

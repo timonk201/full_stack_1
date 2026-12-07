@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { CartContext } from '../context/CartContext.jsx';
+import { CartContext } from '../context/cart-context.js';
 
 function ProductCard({ product, featured, onAdd }) {
   const cart = useContext(CartContext);

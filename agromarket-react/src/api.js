@@ -13,7 +13,10 @@ export async function apiFetch(path, options = {}) {
   try {
     res = await fetch(`${API_URL}${path}`, { ...options, headers });
   } catch (error) {
-    throw new Error('Сервер API недоступен. Запустите backend или проверьте VITE_API_URL.');
+    throw new Error(
+      'Сервер API недоступен. Запустите backend или проверьте VITE_API_URL.',
+      { cause: error },
+    );
   }
   const data = res.status === 204 ? null : await res.json();
  
