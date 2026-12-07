@@ -8,4 +8,5 @@ export default function setup() {
 
   execSync('npm run db:init', { stdio: 'inherit' });
   execSync('npm run db:migrate', { stdio: 'inherit' });
+  execSync('npm run db:migrate:files', { stdio: 'inherit' });
 }

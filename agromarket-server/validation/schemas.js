@@ -23,3 +23,41 @@ export const productSchema = z.object({
 export const productUpdateSchema = productSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, 'Нет полей для обновления');
+
+export const productListQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  search: z.string().trim().max(100).optional(),
+  category: z.string().trim().min(1).max(50).optional(),
+  page: z.coerce.number().int().min(1).max(1_000_000).optional(),
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+  sort: z.enum([
+    'id_asc',
+    'name',
+    'name_asc',
+    'name_desc',
+    'price',
+    'price_asc',
+    'price_desc',
+    'created_at',
+    'newest',
+    'oldest',
+  ]).optional(),
+}).strict()
+  .superRefine((query, context) => {
+    if (query.q !== undefined && query.search !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['q'],
+        message: 'Используйте только один параметр поиска: q или search',
+      });
+    }
+  })
+  .transform(({ q, search, ...query }) => ({
+    ...query,
+    q: q ?? search ?? '',
+    paginated: q !== undefined
+      || query.category !== undefined
+      || query.page !== undefined
+      || query.limit !== undefined
+      || query.sort !== undefined,
+  }));

@@ -6,7 +6,17 @@ export const products = [
 ];
 
 export const handlers = [
-  http.get('*/api/products', () => HttpResponse.json(products)),
+  http.get('*/api/products/categories', () => HttpResponse.json([
+    'Мёд',
+    'Молочная продукция',
+    'Овощи',
+  ])),
+  http.get('*/api/products', () => HttpResponse.json(products, {
+    headers: {
+      'X-Total-Count': String(products.length),
+      'X-Total-Pages': '1',
+    },
+  })),
   http.post('*/api/auth/login', async ({ request }) => {
     const { email, password } = await request.json();
 

@@ -149,7 +149,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/products?search=мол"
+        "url": "{{baseUrl}}/products?q=%D0%BC%D0%BE%D0%BB&page=1&limit=12&sort=price"
       },
       "event": [
         {
@@ -157,9 +157,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status 200 and matching products', () => {",
+              "pm.test('Status 200 with paginated products', () => {",
               "  pm.response.to.have.status(200);",
               "  pm.expect(pm.response.json()).to.be.an('array');",
+              "  pm.expect(pm.response.headers.get('X-Total-Count')).to.be.a('string');",
+              "  pm.expect(pm.response.headers.get('X-Page')).to.eql('1');",
               "});"
             ]
           }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { apiFetch } from '../api.js';
-import { useCart } from '../context/CartContext.jsx';
+import { useCart } from '../context/cart-context.js';
 
 export default function CartPanel({ open, onClose, user }) {
   const { items, setQuantity, clear, total } = useCart();

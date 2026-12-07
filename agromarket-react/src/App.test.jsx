@@ -2,10 +2,15 @@ import { render, screen } from '@testing-library/react';
 import App from './App';
 
 function mockProductsResponse(body, status = 200) {
-  return vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-    ok: status >= 200 && status < 300,
-    status,
-    json: vi.fn().mockResolvedValue(body),
+  return vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+    const responseBody = String(input).endsWith('/products/categories')
+      ? ['Мёд', 'Овощи', 'Молочная продукция']
+      : body;
+    return Promise.resolve({
+      ok: status >= 200 && status < 300,
+      status,
+      json: vi.fn().mockResolvedValue(responseBody),
+    });
   });
 }
 
@@ -27,8 +32,10 @@ describe('каталог в App', () => {
 
     await screen.findByText('Товаров пока нет.');
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(fetchSpy).toHaveBeenCalledWith(expect.stringMatching(/\/api\/products$/));
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/products\?page=1&limit=12&sort=id_asc/),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   test('показывает пустое состояние, если сервер вернул пустой список', async () => {

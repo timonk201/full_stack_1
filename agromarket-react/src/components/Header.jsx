@@ -1,4 +1,4 @@
-import { useCart } from '../context/CartContext.jsx';
+import { useCart } from '../context/cart-context.js';
 
 function Header({ onCart }) {
   const { count } = useCart();

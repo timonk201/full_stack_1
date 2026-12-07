@@ -47,9 +47,14 @@ jobs:
           cache-dependency-path: agromarket-server/package-lock.json
       - run: npm ci
         working-directory: agromarket-server
-      - run: npm test
+      - name: Apply schema and all migrations twice
+        run: |
+          npm run db:init
+          npm run db:migrate
+          npm run db:migrate:files
+          npm run db:migrate:files
         working-directory: agromarket-server
-      - run: npm run db:migrate
+      - run: npm test
         working-directory: agromarket-server
 
   build:

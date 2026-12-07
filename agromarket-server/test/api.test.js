@@ -117,6 +117,7 @@ test('products router exposes the complete CRUD routes', () => {
 
   assert.deepEqual(routes, [
     { path: '/', methods: ['get'] },
+    { path: '/categories', methods: ['get'] },
     { path: '/:id', methods: ['get'] },
     { path: '/', methods: ['post'] },
     { path: '/:id', methods: ['put'] },

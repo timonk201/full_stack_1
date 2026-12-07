@@ -12,6 +12,7 @@ test('@smoke поиск фильтрует каталог без изменен�
   await expect(firstProduct).toBeVisible();
 
   await page.getByRole('searchbox').fill('мёд');
+  await page.getByRole('button', { name: 'Найти' }).click();
   await expect(page.getByRole('heading', { name: 'Мёд натуральный, 1 л' })).toBeVisible();
   await expect(page.getByTestId('product-card')).toHaveCount(1);
 });

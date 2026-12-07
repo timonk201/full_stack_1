@@ -209,12 +209,57 @@ ul {
   margin: 0;
 }
 
-.catalog-toolbar input {
+.catalog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.catalog-controls label {
+  font-size: 0.9rem;
+}
+
+.catalog-controls input,
+.catalog-controls select {
   padding: 8px 12px;
-  min-width: 240px;
+  min-width: 150px;
   border: 1px solid #b9c4b5;
   border-radius: 6px;
   font: inherit;
+}
+
+.catalog-controls select:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.catalog-filter-error,
+.catalog-filter-empty {
+  color: #6b5140;
+  font-size: 0.85rem;
+}
+
+.catalog-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.catalog-pagination button {
+  padding: 8px 12px;
+  border: 1px solid #b9c4b5;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.catalog-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 /* ===== Карточка ===== */
